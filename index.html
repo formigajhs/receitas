@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Caderno de Receitas</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🍴</span>
+        <div class="logo-text">
+          <span class="logo-title">Meu Caderno</span>
+          <span class="logo-sub">de Receitas</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" onclick="mostrarPagina('home')">Início</button>
+        <button class="nav-btn" onclick="mostrarPagina('admin')">Administrar</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== PÁGINA INICIAL ===================== -->
+  <main id="pagina-home" class="pagina ativa">
+
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-label">Bem-vindo ao</p>
+        <h1 class="hero-title">Caderno de Receitas</h1>
+        <p class="hero-desc">Todas as receitas com carinho, organizadas em um só lugar.</p>
+      </div>
+    </section>
+
+    <section class="busca-filtros">
+      <div class="container">
+        <div class="busca-wrap">
+          <span class="busca-icon">🔍</span>
+          <input
+            type="text"
+            id="input-busca"
+            class="input-busca"
+            placeholder="Buscar receita pelo nome..."
+            oninput="filtrarReceitas()"
+          />
+        </div>
+        <div class="filtros-wrap" id="filtros-categorias">
+          <button class="filtro-btn ativo" data-categoria="todas" onclick="selecionarCategoria(this)">Todas</button>
+          <!-- Categorias geradas dinamicamente -->
+        </div>
+      </div>
+    </section>
+
+    <section class="receitas-section">
+      <div class="container">
+        <div id="loading" class="loading-state">
+          <div class="spinner"></div>
+          <p>Carregando receitas...</p>
+        </div>
+        <div id="sem-receitas" class="empty-state" style="display:none;">
+          <span class="empty-icon">🥘</span>
+          <h3>Nenhuma receita encontrada</h3>
+          <p>Tente outra busca ou cadastre uma nova receita.</p>
+        </div>
+        <div id="grid-receitas" class="grid-receitas"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== PÁGINA ADMIN ===================== -->
+  <main id="pagina-admin" class="pagina">
+    <div class="container admin-container">
+
+      <div class="admin-header">
+        <h2 class="admin-title">Painel de Administração</h2>
+        <button class="btn btn-primary" onclick="abrirModal()">+ Nova Receita</button>
+      </div>
+
+      <div id="loading-admin" class="loading-state">
+        <div class="spinner"></div>
+        <p>Carregando receitas...</p>
+      </div>
+
+      <div id="sem-receitas-admin" class="empty-state" style="display:none;">
+        <span class="empty-icon">📝</span>
+        <h3>Nenhuma receita cadastrada</h3>
+        <p>Clique em "Nova Receita" para começar.</p>
+      </div>
+
+      <div id="lista-admin" class="lista-admin"></div>
+    </div>
+  </main>
+
+  <!-- ===================== MODAL CADASTRO/EDIÇÃO ===================== -->
+  <div id="modal-overlay" class="modal-overlay" onclick="fecharModalSeFora(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-titulo">Nova Receita</h3>
+        <button class="modal-fechar" onclick="fecharModal()">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Foto -->
+        <div class="form-group">
+          <label class="form-label">Foto da Receita</label>
+          <div class="foto-upload-area" id="foto-upload-area" onclick="document.getElementById('input-foto').click()">
+            <img id="preview-foto" src="" alt="" style="display:none;" />
+            <div id="foto-placeholder" class="foto-placeholder">
+              <span class="foto-icon">📷</span>
+              <p>Clique para escolher uma foto</p>
+              <small>JPG, PNG ou WebP</small>
+            </div>
+          </div>
+          <input type="file" id="input-foto" accept="image/*" style="display:none;" onchange="previewFoto(event)" />
+          <p id="foto-atual-info" class="foto-atual-info" style="display:none;"></p>
+        </div>
+
+        <!-- Título -->
+        <div class="form-group">
+          <label class="form-label" for="f-titulo">Título da Receita *</label>
+          <input type="text" id="f-titulo" class="form-input" placeholder="Ex: Bolo de Chocolate da Vovó" />
+        </div>
+
+        <!-- Categoria e Tempo -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="f-categoria">Categoria *</label>
+            <select id="f-categoria" class="form-input form-select">
+              <option value="">Selecione...</option>
+              <option>Café da manhã</option>
+              <option>Almoço</option>
+              <option>Jantar</option>
+              <option>Sobremesa</option>
+              <option>Lanche</option>
+              <option>Bebida</option>
+              <option>Salgado</option>
+              <option>Doce</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-tempo">Tempo de Preparo *</label>
+            <input type="text" id="f-tempo" class="form-input" placeholder="Ex: 45 minutos" />
+          </div>
+        </div>
+
+        <!-- Dificuldade -->
+        <div class="form-group">
+          <label class="form-label">Dificuldade *</label>
+          <div class="dificuldade-options">
+            <label class="dif-label">
+              <input type="radio" name="dificuldade" value="Fácil" /> Fácil
+            </label>
+            <label class="dif-label">
+              <input type="radio" name="dificuldade" value="Médio" /> Médio
+            </label>
+            <label class="dif-label">
+              <input type="radio" name="dificuldade" value="Difícil" /> Difícil
+            </label>
+          </div>
+        </div>
+
+        <!-- Ingredientes -->
+        <div class="form-group">
+          <label class="form-label" for="f-ingredientes">Ingredientes *</label>
+          <textarea id="f-ingredientes" class="form-input form-textarea" rows="6"
+            placeholder="Cole ou digite os ingredientes aqui.
+Ex:
+- 2 xícaras de farinha
+- 3 ovos
+- 1 xícara de açúcar"></textarea>
+        </div>
+
+        <!-- Modo de Preparo -->
+        <div class="form-group">
+          <label class="form-label" for="f-preparo">Modo de Preparo *</label>
+          <textarea id="f-preparo" class="form-input form-textarea" rows="8"
+            placeholder="Cole ou digite o modo de preparo aqui.
+Ex:
+1. Pré-aqueça o forno a 180°C.
+2. Misture os ingredientes secos..."></textarea>
+        </div>
+
+        <!-- Observações -->
+        <div class="form-group">
+          <label class="form-label" for="f-obs">Observações</label>
+          <textarea id="f-obs" class="form-input form-textarea" rows="3"
+            placeholder="Dicas, variações, substituições..."></textarea>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+        <button class="btn btn-primary" id="btn-salvar" onclick="salvarReceita()">Salvar Receita</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL VISUALIZAÇÃO ===================== -->
+  <div id="modal-ver-overlay" class="modal-overlay" onclick="fecharVerSeFora(event)">
+    <div class="modal modal-ver">
+      <button class="modal-fechar" onclick="fecharVerReceita()">✕</button>
+      <div id="modal-ver-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
